@@ -99,7 +99,7 @@ echo "== capture Point =="
 PNT=$(vx machine capture "$SRC" --name forkdiff-warm --json | tee proof/point.json | jqid)
 vx point wait "$PNT"
 vx point get "$PNT" --json | tee proof/point-get.json
-POINT_BOOT=$(jq -r '.disks.boot // .disks["boot"]' proof/point-get.json)
+POINT_BOOT=$(jq -r '.disks[] | select(.name=="boot") | .disk' proof/point-get.json)
 echo "point=$PNT point_boot_disk=$POINT_BOOT"
 
 branch() { # name version outfile
