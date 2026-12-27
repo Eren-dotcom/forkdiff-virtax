@@ -26,9 +26,28 @@ the identical workload and let a comparator name the first divergence.
   `virtax-run`) with a Virtax adapter interface configured purely by env
   (`VIRTAX_API_URL`, `VIRTAX_POINT_ID`, optional `VIRTAX_API_KEY`).
 
-## Verified proof (local mode)
+## Verified proof (real Virtax run, 2026-12-27)
 
-- 11/11 unit tests pass (`python3 -m unittest discover -s tests`).
+GitHub Actions run #10: https://github.com/Eren-dotcom/forkdiff-virtax/actions/runs/52114178568
+(ubuntu-26.04, kernel 7.0.0-1024-azure, `/dev/kvm` rw, Virtax 0.1.23
+single-node cluster, commit `ebbf4a7`, 1m50s)
+
+- Source machine `mch_901a7599a2840de41010`, cart v1 warmed
+  (marker `forkdiff-warm-2026`).
+- Point captured: `pnt_6bd5789eef751c1685f4`.
+- Three branches forked from that Point — v1a `mch_b3c179b30c0c7ad3f9f9`,
+  v1b `mch_3033735186e708f6f14b`, v2 `mch_128db070c3f989476ffd` — every
+  branch reported `warmed=true`: pre-snapshot in-memory state survived
+  the fork.
+- Control v1/v1: **0 diffs**. Regression v1/v2: **6 diffs**, first
+  divergence step 3 `apply_save10`, `seeded_diff_isolated=true`,
+  discount 450¢ vs 900¢, total 4050¢ vs 3600¢.
+- Branch isolation: marker written only in v1a absent in v1b.
+- Final line: `FORKDIFF VIRTAX PROOF PASS`; artifacts uploaded with run.
+
+Local mode (same harness, fresh processes, labelled `NOT VIRTAX PROOF`):
+
+- 12/12 unit tests pass (`python3 -m unittest discover -s tests`).
 - v1 vs v1: **0 diffs** — the harness itself introduces no noise.
 - v1 vs v2: **6 diffs**, first divergence step 3 (`apply_save10`),
   `seeded_diff_isolated: true`; totals 4050¢ (v1) vs 3600¢ (v2).
@@ -36,26 +55,28 @@ the identical workload and let a comparator name the first divergence.
 
 ## Honest status — what is NOT claimed
 
-**Virtax has not been run yet.** The build machine passes the kernel gate
-(7.0.0 ≥ 6.17) but has **no `/dev/kvm`**, so no Point was captured and no
-fork exists. Local/dry-run output is labelled `NOT VIRTAX PROOF` everywhere,
-the adapter invents no Point IDs, refuses missing env, and keeps its HTTP
-endpoint mapping locked until verified against Virtax docs on a real host.
-The remaining step is mechanical: run `host-check` on a KVM host, capture a
-Point, fork it twice, replay, diff — the controller already enforces that
-order.
+Virtax **has** been run for real (proof above), on a GitHub Actions
+ubuntu-26.04 runner acting as the single-node host — not on a dedicated
+server, and not a performance benchmark. Public ingress ports were
+allocated and logged but unreachable from the host itself (hairpin);
+branches were reached on guest eth0 directly, with `vx machine exec`
+health evidence. External ingress reachability is not claimed. The seeded
+bug proves detection of that regression class, not arbitrary production
+bugs. Local/dry-run output remains labelled `NOT VIRTAX PROOF`.
 
-## Demo script (90 seconds)
+## Demo script (under 3 minutes)
 
-1. `python3 -m forkdiff host-check` — show the gate, honest FAIL here.
-2. `python3 -m forkdiff local-run` — 6 diffs, first divergence named,
-   isolation marker true; stress the `NOT VIRTAX PROOF` label.
-3. `python3 -m forkdiff virtax-plan` — the exact fork/replay/diff plan that
-   runs unchanged on a KVM host once a real Point ID is supplied.
-4. Tests: v1/v1 zero-diff is the control experiment.
+1. Problem: eyeballing logs after a bad deploy.
+2. Real run: cluster up, warmed source machine, Point
+   `pnt_6bd5789eef751c1685f4` captured.
+3. Three forks, all `warmed=true`; identical 6-step trace replayed.
+4. Gates: v1/v1 = 0 diffs (control), v1/v2 = 6 diffs, first divergence
+   `apply_save10`, 4050¢ vs 3600¢, isolation marker true.
+5. Honest label: ingress hairpin, guest-eth0 path; repo + one workflow
+   reproduces it.
 
 ## Next
 
-Real-host run with captured proof artifacts; more traces (auth, payments);
-volatile-field profiles per service; CI gate that fails a deploy when a
-fork-diff shows an unapproved divergence.
+More traces (auth, payments); volatile-field profiles per service; CI gate
+that fails a deploy when a fork-diff shows an unapproved divergence;
+external-ingress proof on a dedicated host.
