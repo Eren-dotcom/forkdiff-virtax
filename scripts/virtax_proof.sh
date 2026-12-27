@@ -87,7 +87,7 @@ alloc_port() { # machine name -> prints address:port
   local m=$1 name=$2 p
   p=$(vx port allocate ports tcp --to "$m:eth0:8080" --name "$name" --json | tee "proof/port-$name.json" | jqid)
   vx port get "$p" --json | tee "proof/port-$name-get.json" >/dev/null
-  a=$(jq -r '"\(.address):\(.port)"' "proof/port-$name-get.json"); for i in $(seq 1 30); do for h in "${a%:*}" 10.255.255.250 127.0.0.1; do curl -fsS --max-time 2 "http://$h:${a##*:}/healthz" >/dev/null 2>&1 && { echo "$h:${a##*:}"; return 0; }; done; sleep 2; done; echo "no ingress candidate answered for $a" >&2; ss -tln >&2 || true; echo "$a"
+  a=$(jq -r '"\(.address):\(.port)"' "proof/port-$name-get.json"); g=$(vx machine get "$m" --json | tee "proof/$name-machine-get.json" | jq -r '[..|strings|select(test("^10[.]64[.][0-9]+[.][0-9]+$"))][0]//empty'); echo "candidates public=$a ingress=10.255.255.250:${a##*:} guest=$g:8080" >&2; vx machine exec "$m" -- python3 -c 'import urllib.request;print(urllib.request.urlopen("http://127.0.0.1:8080/healthz",timeout=3).read().decode())' >&2 || true; for i in $(seq 1 30); do for c in "$a" "10.255.255.250:${a##*:}" "127.0.0.1:${a##*:}" "$g:8080"; do curl -fsS --max-time 2 "http://$c/healthz" >/dev/null 2>&1 && { echo "reachable $c" >&2; echo "$c"; return 0; }; done; sleep 2; done; echo "no ingress candidate answered for $a" >&2; ss -tln >&2 || true; echo "$a"
 }
 SRC_ADDR=$(alloc_port "$SRC" src)
 echo "src at $SRC_ADDR"
