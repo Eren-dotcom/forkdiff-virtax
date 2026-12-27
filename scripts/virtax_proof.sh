@@ -13,6 +13,8 @@ ROUTE=$(ip route get 1.1.1.1)
 CARD=$(echo "$ROUTE" | sed -n 's/.* dev \([^ ]*\).*/\1/p')
 IP=$(echo "$ROUTE" | sed -n 's/.* src \([^ ]*\).*/\1/p')
 echo "card=$CARD ip=$IP"; ip -br -4 addr
+sudo sysctl -w net.ipv4.ip_forward=1 || true
+sudo iptables -P FORWARD ACCEPT || true
 
 echo "== ssh to localhost =="
 if [ ! -x /usr/sbin/sshd ]; then
