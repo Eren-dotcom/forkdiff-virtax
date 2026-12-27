@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
+  <rect width="480" height="480" rx="72" fill="#0b1220"/>
+  <circle cx="120" cy="240" r="34" fill="#e8eefc"/>
+  <path d="M154 240 C 230 240, 250 140, 330 140" fill="none" stroke="#34d399" stroke-width="22" stroke-linecap="round"/>
+  <path d="M154 240 C 230 240, 250 340, 330 340" fill="none" stroke="#f87171" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="356" cy="140" r="30" fill="#34d399"/>
+  <circle cx="356" cy="340" r="30" fill="#f87171"/>
+  <text x="356" y="152" text-anchor="middle" font-family="monospace" font-size="30" font-weight="bold" fill="#06281c">v1</text>
+  <text x="356" y="352" text-anchor="middle" font-family="monospace" font-size="30" font-weight="bold" fill="#3a0a0a">v2</text>
+  <text x="240" y="84" text-anchor="middle" font-family="monospace" font-size="44" font-weight="bold" fill="#e8eefc">ForkDiff</text>
+  <text x="240" y="440" text-anchor="middle" font-family="monospace" font-size="24" fill="#93a4c4">same trace · two forks · one diff</text>
+</svg>
